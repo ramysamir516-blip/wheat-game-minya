@@ -1,118 +1,35 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#245c32">
-<title>لعبة القمح الذكية | إرشاد المنيا</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#e9f3df;color:#233b27}
-header{background:linear-gradient(120deg,#174b2b,#39834a);color:white;padding:17px;text-align:center}
-header h1{margin:0;font-size:25px}
-header p{margin:7px 0 0;font-size:14px}
-main{max-width:900px;margin:16px auto;padding:0 12px}
-.panel{background:white;border-radius:18px;padding:16px;box-shadow:0 5px 18px #244d2520;margin-bottom:14px}
-.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.stat{background:#edf6e9;border-radius:12px;padding:10px 14px;font-weight:bold}
-.scene{height:290px;border-radius:17px;overflow:hidden;position:relative;background:linear-gradient(#8bd4ed 0 48%,#d9eaa0 48% 58%,#7da94c 58%);border:3px solid #d1e4bd}
-.sun{position:absolute;top:22px;left:35px;width:55px;height:55px;border-radius:50%;background:#ffdc55;box-shadow:0 0 28px #ffe78b}
-.cloud{position:absolute;top:35px;right:18%;font-size:36px}
-.hill{position:absolute;bottom:90px;left:-10%;width:120%;height:100px;background:#8bb65b;border-radius:50% 50% 0 0}
-.field{position:absolute;bottom:0;width:100%;height:115px;background:repeating-linear-gradient(95deg,#b98735 0 8px,#d6a54a 8px 13px,#a77b2c 13px 18px)}
-.wheat{position:absolute;bottom:52px;font-size:34px;filter:drop-shadow(1px 2px 1px #6a5625)}
-.character{position:absolute;bottom:52px;font-size:67px;z-index:2;filter:drop-shadow(2px 3px 2px #3335)}
-.farmer{right:22%}.guide{right:48%}
-.sign{position:absolute;bottom:12px;right:8px;background:#fff8d8;padding:7px 12px;border-radius:9px;font-weight:bold;font-size:13px;z-index:3}
-.dialogue{font-size:17px;line-height:1.8}
-.speaker{color:#26723b;font-weight:bold}
-.question{font-size:19px;font-weight:bold;line-height:1.7}
-.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
-.answer{border:2px solid #d8e7d1;border-radius:13px;background:#f7fbf4;padding:13px;font-size:16px;font-family:inherit;cursor:pointer;text-align:right}
-.answer:hover{border-color:#39834a;background:#edf7e9}
-.answer:disabled{opacity:.7;cursor:default}
-.feedback{margin-top:13px;padding:12px;border-radius:12px;line-height:1.7;display:none}
-.good{background:#e3f5df;color:#205c2c}
-.bad{background:#fff0d9;color:#795018}
-.next{display:none;margin-top:12px;background:#26723b;color:white;border:0;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:bold;cursor:pointer}
-footer{text-align:center;color:#58745a;font-size:13px;padding:10px}
-@media(max-width:520px){.answers{grid-template-columns:1fr}.scene{height:250px}.character{font-size:55px}.question{font-size:17px}}
-</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b32"><meta name="description" content="لعبة تعليمية تفاعلية لتعلم تجهيز أرض القمح">
+<title>لعبة القمح الذكية | الإرشاد الزراعي بالمنيا</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-<h1>🌾 لعبة القمح الذكية</h1>
-<p>الإرشاد الزراعي بالمنيا | العب... اتعلم... ازرع صح!</p>
-</header>
+<header><h1>🌾 لعبة القمح الذكية</h1><p>الإرشاد الزراعي بالمنيا | العب... اتعلم... ازرع صح!</p></header>
 <main>
-<div class="panel stats">
-<div class="stat">⭐ النقاط: <span id="score">0</span></div>
-<div class="stat">🏅 المستوى: المزارع المبتدئ</div>
-<div class="stat">📍 المرحلة: تجهيز الأرض</div>
+<section class="stats">
+<div class="stat">⭐ نقاطك: <span id="score">0</span></div>
+<div class="stat">🎯 المهمة: تجهيز الأرض</div>
+<div class="stat">📍 الخطوة: <span id="step">1 من 7</span></div>
+</section>
+<div class="scene" role="img" aria-label="مشهد توضيحي لحقل زراعي مصري">
+<div class="sun"></div><div class="cloud">☁️</div><div class="village"></div><div class="ground"></div><div class="rows"></div>
+<div class="machine" aria-hidden="true">🚜</div><div class="field-worker" aria-hidden="true">👨🏻‍🌾</div>
+<div class="scene-label" id="sceneLabel">إزالة بقايا المحصول والحشائش</div>
 </div>
-
-<div class="scene">
-<div class="sun"></div><div class="cloud">☁️</div>
-<div class="hill"></div>
-<div class="field"></div>
-<span class="wheat" style="right:5%">🌾</span>
-<span class="wheat" style="right:15%">🌾</span>
-<span class="wheat" style="right:78%">🌾</span>
-<span class="wheat" style="right:90%">🌾</span>
-<div class="character farmer">👳🏻‍♂️</div>
-<div class="character guide">🧑🏻‍🌾</div>
-<div class="sign">حقل القمح – المنيا</div>
+<div class="panel" id="gamePanel">
+<div class="eyebrow">المغامرة الأولى · تجهيز أرض القمح</div>
+<h2 id="taskTitle">نظّف الحقل قبل الخدمة</h2>
+<p class="story" id="story"></p>
+<div class="progress-wrap"><div class="progress" id="progress"></div></div>
+<div class="options" id="options"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<button class="action" id="next">الخطوة التالية ←</button>
 </div>
-
-<div class="panel">
-<div class="dialogue">
-<div class="speaker">👳🏻‍♂️ عم حسن – الفلاح:</div>
-يا مرحب يا ولدي! إحنا ناويين نزرع قمح الموسم ده، بس عايزين نبدأ صح.
-<br>
-<div class="speaker">🧑🏻‍🌾 المرشد الزراعي:</div>
-أهلاً بيك يا عم حسن! أول خطوة مهمة قبل الزراعة هي تجهيز الأرض. تعالى نبدأ أول تحدي!
-</div>
-</div>
-
-<div class="panel">
-<div class="question">🎯 التحدي الأول: قبل زراعة القمح، إيه أول حاجة نهتم بيها في الأرض؟</div>
-<div class="answers" id="answers">
-<button class="answer" onclick="choose(0)">أ) تجهيز الأرض وإعداد مهد مناسب للزراعة</button>
-<button class="answer" onclick="choose(1)">ب) نزرع التقاوي مباشرة من غير تجهيز</button>
-<button class="answer" onclick="choose(2)">ج) نسيب الحشائش موجودة في الأرض</button>
-<button class="answer" onclick="choose(3)">د) نبدأ الحصاد قبل الزراعة</button>
-</div>
-<div class="feedback" id="feedback"></div>
-<button class="next" id="next" onclick="nextStage()">استكمل المغامرة ←</button>
-</div>
+<div class="finish" id="finish"><h2>🏅 مبروك! أنهيت مهمة تجهيز الأرض</h2><p>جمعت <strong id="finalScore">0</strong> من 70 نقطة.</p><p>اتعلمت خطوات إعداد مهد مناسب لزراعة القمح.</p><p>المهمة القادمة: اختيار الصنف وميعاد الزراعة.</p></div>
 </main>
-<footer>الإرشاد الزراعي بالمنيا © لعبة القمح الذكية</footer>
-<script>
-let score=0,answered=false;
-function choose(n){
- if(answered)return;
- answered=true;
- const buttons=document.querySelectorAll('.answer');
- buttons.forEach(b=>b.disabled=true);
- const feedback=document.getElementById('feedback');
- feedback.style.display='block';
- if(n===0){
-  score+=10;
-  document.getElementById('score').textContent=score;
-  feedback.className='feedback good';
-  feedback.innerHTML='👏 ممتاز يا بطل! إجابة صحيحة. تجهيز الأرض خطوة أساسية لتهيئة مهد مناسب للزراعة. كسبت 10 نقاط ⭐';
- }else{
-  feedback.className='feedback bad';
-  feedback.innerHTML='قربت يا بطل، لكن الإجابة الصحيحة هي: تجهيز الأرض وإعداد مهد مناسب للزراعة. المزارع الشاطر يبدأ صح من أول خطوة! 🌱';
- }
- document.getElementById('next').style.display='inline-block';
-}
-function nextStage(){
- document.querySelector('.question').textContent='🎉 أحسنت! أنهيت أول تحدي في مغامرة القمح.';
- document.getElementById('answers').innerHTML='<p style="line-height:1.8">أنت دلوقتي بدأت رحلتك في زراعة القمح. المرحلة القادمة هنتعلم فيها اختيار الصنف وميعاد الزراعة المناسب.</p>';
- document.getElementById('feedback').style.display='none';
- document.getElementById('next').style.display='none';
-}
-</script>
-</body>
-</html>
+<footer>الإرشاد الزراعي بالمنيا · محتوى تعليمي إرشادي</footer>
+<script src="game.js"></script>
+</body></html>
