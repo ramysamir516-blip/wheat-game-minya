@@ -20,6 +20,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_ground()
 	_build_village()
+	_build_mostafa()
 	_build_canal()
 	_build_trees()
 	_build_wheat_field()
@@ -146,6 +147,51 @@ func _build_village() -> void:
 	_add_box(self, "سور حوش رضا", Vector3(-12, 0.55, -7.8), Vector3(8, 1.1, 0.18), Color(0.63, 0.52, 0.37))
 	_add_box(self, "لافتة القرية", Vector3(0, 2.4, 48), Vector3(7, 1.1, 0.22), Color(0.25, 0.34, 0.20))
 	_add_box(self, "عمود لافتة القرية", Vector3(0, 1.2, 48), Vector3(0.18, 2.4, 0.18), Color(0.37, 0.29, 0.19))
+
+func _build_mostafa() -> void:
+	var mostafa := Node3D.new()
+	mostafa.name = "مصطفى - الفلاح الكبير"
+	mostafa.position = Vector3(13.0, 0.0, -10.0)
+	add_child(mostafa)
+
+	# مجسم مبدئي يثبت مكان مصطفى وملامح ملابسه المعتمدة، وليس نموذج الوجه النهائي.
+	var body := MeshInstance3D.new()
+	body.name = "الجلباب الفاتح"
+	var body_mesh := CapsuleMesh.new()
+	body_mesh.radius = 0.43
+	body_mesh.height = 1.65
+	body.mesh = body_mesh
+	body.position = Vector3(0, 0.92, 0)
+	body.material_override = _material(Color(0.72, 0.68, 0.56))
+	mostafa.add_child(body)
+
+	var head := MeshInstance3D.new()
+	head.name = "الرأس"
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.29
+	head_mesh.height = 0.58
+	head.mesh = head_mesh
+	head.position = Vector3(0, 1.98, 0)
+	head.material_override = _material(Color(0.58, 0.36, 0.24))
+	mostafa.add_child(head)
+
+	var turban := MeshInstance3D.new()
+	turban.name = "العمامة البيضاء"
+	var turban_mesh := CylinderMesh.new()
+	turban_mesh.top_radius = 0.30
+	turban_mesh.bottom_radius = 0.32
+	turban_mesh.height = 0.24
+	turban.mesh = turban_mesh
+	turban.position = Vector3(0, 2.28, 0)
+	turban.material_override = _material(Color(0.91, 0.88, 0.77))
+	mostafa.add_child(turban)
+
+	_add_box(mostafa, "الشارب", Vector3(0, 1.88, 0.27), Vector3(0.32, 0.07, 0.07), Color(0.16, 0.11, 0.07))
+	_add_box(mostafa, "العصا", Vector3(0.58, 0.78, 0.02), Vector3(0.07, 1.55, 0.07), Color(0.28, 0.16, 0.08))
+	_add_box(mostafa, "الذراع اليمنى", Vector3(0.39, 1.25, 0), Vector3(0.18, 0.68, 0.18), Color(0.68, 0.63, 0.52), Vector3(0, 0, -18))
+	_add_box(mostafa, "الذراع اليسرى", Vector3(-0.39, 1.25, 0), Vector3(0.18, 0.68, 0.18), Color(0.68, 0.63, 0.52), Vector3(0, 0, 18))
+	_add_box(mostafa, "الساق اليمنى", Vector3(0.17, 0.30, 0), Vector3(0.22, 0.60, 0.24), Color(0.25, 0.22, 0.18))
+	_add_box(mostafa, "الساق اليسرى", Vector3(-0.17, 0.30, 0), Vector3(0.22, 0.60, 0.24), Color(0.25, 0.22, 0.18))
 
 func _build_canal() -> void:
 	_add_box(self, "ضفة الترعة الغربية", Vector3(32, 0.12, -12), Vector3(5.0, 0.35, 105), Color(0.48, 0.39, 0.25))
