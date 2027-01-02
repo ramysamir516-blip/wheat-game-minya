@@ -412,30 +412,111 @@ func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	layer.name = "واجهة اللعبة"
 	add_child(layer)
-	var label := Label.new()
-	label.text = "قرية بردنوها – محافظة المنيا\nرضا | النموذج الأولي للاستكشاف\nW A S D أو الأسهم: حركة   Shift: جري\nزر الفأرة الأيمن مع السحب: تدوير الكاميرا   عجلة الفأرة: تقريب وإبعاد"
-	label.position = Vector2(18, 18)
-	label.add_theme_font_size_override("font_size", 18)
-	label.add_theme_color_override("font_color", Color(1, 1, 1))
-	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	label.add_theme_constant_override("shadow_offset_x", 2)
-	label.add_theme_constant_override("shadow_offset_y", 2)
-	layer.add_child(label)
+	var root := Control.new()
+	root.name = "أدوات التحكم باللمس"
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	layer.add_child(root)
+
+	var title := Label.new()
+	title.text = "قرية بردنوها | مغامرة رضا"
+	title.position = Vector2(18, 14)
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", Color(1, 0.95, 0.78))
+	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	root.add_child(title)
+
 	prompt_label = Label.new()
-	prompt_label.position = Vector2(18, 145)
-	prompt_label.add_theme_font_size_override("font_size", 20)
+	prompt_label.position = Vector2(18, 52)
+	prompt_label.size = Vector2(700, 52)
+	prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	prompt_label.add_theme_font_size_override("font_size", 18)
 	prompt_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35))
 	prompt_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
-	prompt_label.add_theme_constant_override("shadow_offset_x", 2)
-	prompt_label.add_theme_constant_override("shadow_offset_y", 2)
-	layer.add_child(prompt_label)
+	root.add_child(prompt_label)
+
 	message_label = Label.new()
-	message_label.position = Vector2(18, 185)
-	message_label.size = Vector2(900, 110)
+	message_label.position = Vector2(18, 108)
+	message_label.size = Vector2(760, 105)
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message_label.add_theme_font_size_override("font_size", 18)
+	message_label.add_theme_font_size_override("font_size", 17)
 	message_label.add_theme_color_override("font_color", Color(1, 1, 1))
 	message_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
-	message_label.add_theme_constant_override("shadow_offset_x", 2)
-	message_label.add_theme_constant_override("shadow_offset_y", 2)
-	layer.add_child(message_label)
+	root.add_child(message_label)
+
+	# لوحة حركة كبيرة وواضحة للموبايل.
+	var pad := GridContainer.new()
+	pad.name = "عصا الحركة"
+	pad.columns = 3
+	pad.position = Vector2(22, -222)
+	pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	pad.add_theme_constant_override("h_separation", 7)
+	pad.add_theme_constant_override("v_separation", 7)
+	root.add_child(pad)
+	_add_touch_spacer(pad)
+	_add_touch_button(pad, "▲", "move_forward", Vector2(66, 58))
+	_add_touch_spacer(pad)
+	_add_touch_button(pad, "◀", "move_left", Vector2(66, 58))
+	_add_touch_button(pad, "▼", "move_back", Vector2(66, 58))
+	_add_touch_button(pad, "▶", "move_right", Vector2(66, 58))
+
+	var actions := VBoxContainer.new()
+	actions.name = "أزرار المغامرة"
+	actions.position = Vector2(-128, -230)
+	actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	actions.add_theme_constant_override("separation", 10)
+	root.add_child(actions)
+	_add_touch_button(actions, "تفاعل", "interact", Vector2(118, 58))
+	_add_touch_button(actions, "جري", "run", Vector2(118, 58))
+	_add_touch_button(actions, "فدان", "area_one", Vector2(118, 48))
+	_add_touch_button(actions, "فدانان", "area_two", Vector2(118, 48))
+	_add_touch_button(actions, "3 أفدنة", "area_three", Vector2(118, 48))
+
+	var camera_hint := Label.new()
+	camera_hint.text = "اسحب بإصبعك في مساحة المشهد لتدوير الكاميرا"
+	camera_hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	camera_hint.position = Vector2(0, -28)
+	camera_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	camera_hint.add_theme_font_size_override("font_size", 14)
+	camera_hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.82))
+	root.add_child(camera_hint)
+
+func _add_touch_spacer(parent: GridContainer) -> void:
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(66, 58)
+	parent.add_child(spacer)
+
+func _add_touch_button(parent: Container, caption: String, action: String, button_size: Vector2) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = button_size
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 20)
+	button.add_theme_color_override("font_color", Color(1, 1, 1))
+	button.add_theme_color_override("font_pressed_color", Color(1.0, 0.85, 0.35))
+	button.add_theme_stylebox_override("normal", _touch_style(Color(0.10, 0.20, 0.15, 0.78)))
+	button.add_theme_stylebox_override("pressed", _touch_style(Color(0.22, 0.42, 0.22, 0.95)))
+	button.add_theme_stylebox_override("hover", _touch_style(Color(0.16, 0.31, 0.20, 0.88)))
+	button.button_down.connect(_on_touch_down.bind(action))
+	button.button_up.connect(_on_touch_up.bind(action))
+	parent.add_child(button)
+
+func _touch_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.border_color = Color(0.92, 0.82, 0.53, 0.9)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(14)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 5
+	style.content_margin_bottom = 5
+	return style
+
+func _on_touch_down(action: String) -> void:
+	if InputMap.has_action(action):
+		Input.action_press(action)
+
+func _on_touch_up(action: String) -> void:
+	if InputMap.has_action(action):
+		Input.action_release(action)
