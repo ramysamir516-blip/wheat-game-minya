@@ -7,6 +7,15 @@ var prompt_label: Label
 var message_label: Label
 var nearby_site: int = -1
 var mostafa_dialogue_index: int = 0
+var ramy_dialogue_index: int = 0
+var ramy_dialogue: Array[String] = [
+	"رامي: أهلاً يا رضا! سمعت إنك قررت تبدأ موسم قمح جديد؟",
+	"رضا: أيوه يا باشمهندس، وعايز أبدأ صح من أول خطوة.",
+	"رامي: ممتاز. قبل استلام التقاوي لازم نحدد مساحة الأرض، والصنف المناسب، وميعاد وطريقة الزراعة وفق نشرة القمح.",
+	"رضا: يعني مش هاخد تقاوي وخلاص؟",
+	"رامي: بالضبط. هنراجع بيانات أرضك ونحسب احتياجاتك، وبعدها نجهز خطة الموسم خطوة بخطوة.",
+	"رضا: تمام يا باشمهندس، أنا جاهز أبدأ المهمة!"
+]
 var mostafa_dialogue: Array[String] = [
 	"مصطفى: يا رضا يا ابني! سمعت إنك ناوي تزرع قمح السنة دي؟",
 	"رضا: أيوه يا عم مصطفى، وعايز أطلع بموسم يفرّح القلب.",
@@ -14,13 +23,14 @@ var mostafa_dialogue: Array[String] = [
 	"رضا: قبلت التحدي! بس هنسأل المهندس رامي ونمشي على التوصيات الصح.",
 	"مصطفى: اتفقنا. نشوف مين يدير أرضه أحسن ويحقق إنتاج وربح أكبر!"
 ]
-var site_positions: Array[Vector3] = [Vector3(-12, 0, -12), Vector3(0, 0, -34), Vector3(13, 0, -10), Vector3(32, 0, -12)]
-var site_names: Array[String] = ["بيت رضا", "فدان القمح", "بيت مصطفى", "الترعة"]
+var site_positions: Array[Vector3] = [Vector3(-12, 0, -12), Vector3(0, 0, -34), Vector3(13, 0, -10), Vector3(32, 0, -12), Vector3(-25, 0, -5)]
+var site_names: Array[String] = ["بيت رضا", "فدان القمح", "بيت مصطفى", "الترعة", "مركز الإرشاد الزراعي"]
 var site_messages: Array[String] = [
 	"بيت رضا: هنا تبدأ الحكاية. استعد لموسم قمح جديد، وراجع أدواتك قبل الخروج إلى الحقل.",
 	"فدان القمح: مهمتك القادمة تجهيز الأرض واختيار طريقة الزراعة وميعادها وفق نشرة القمح المعتمدة.",
 	"مصطفى: أهو مصطفى واقف قدام بيته! قرّب منه وابدأ أول تعارف بينكما، واستعد لمنافسة ودية في موسم القمح.",
-	"الترعة: راقب مورد المياه وخطط للري في موعده. إدارة المياه جزء أساسي من نجاح المحصول."
+	"الترعة: راقب مورد المياه وخطط للري في موعده. إدارة المياه جزء أساسي من نجاح المحصول.",
+	"مركز الإرشاد الزراعي: هنا تقابل المهندس رامي وتبدأ تجهيز خطة موسم القمح."
 ]
 
 func _ready() -> void:
@@ -29,6 +39,7 @@ func _ready() -> void:
 	_build_ground()
 	_build_village()
 	_build_mostafa()
+	_build_extension_center()
 	_build_canal()
 	_build_trees()
 	_build_wheat_field()
@@ -201,6 +212,46 @@ func _build_mostafa() -> void:
 	_add_box(mostafa, "الساق اليمنى", Vector3(0.17, 0.30, 0), Vector3(0.22, 0.60, 0.24), Color(0.25, 0.22, 0.18))
 	_add_box(mostafa, "الساق اليسرى", Vector3(-0.17, 0.30, 0), Vector3(0.22, 0.60, 0.24), Color(0.25, 0.22, 0.18))
 
+
+func _build_extension_center() -> void:
+	var center := Node3D.new()
+	center.name = "مركز الإرشاد الزراعي"
+	center.position = Vector3(-25.0, 0.0, -5.0)
+	add_child(center)
+	_add_box(center, "مبنى المركز", Vector3(0, 1.65, 0), Vector3(8.0, 3.3, 6.0), Color(0.83, 0.79, 0.66))
+	_add_box(center, "سطح المركز", Vector3(0, 3.38, 0), Vector3(8.5, 0.25, 6.5), Color(0.37, 0.28, 0.19))
+	_add_box(center, "باب المركز", Vector3(0, 1.0, 3.06), Vector3(1.2, 2.0, 0.12), Color(0.25, 0.15, 0.08))
+	_add_box(center, "نافذة المركز اليسرى", Vector3(-2.4, 1.9, 3.06), Vector3(1.15, 0.9, 0.12), Color(0.20, 0.39, 0.47))
+	_add_box(center, "نافذة المركز اليمنى", Vector3(2.4, 1.9, 3.06), Vector3(1.15, 0.9, 0.12), Color(0.20, 0.39, 0.47))
+	_add_box(center, "لافتة الإرشاد الزراعي", Vector3(0, 3.0, 3.15), Vector3(5.0, 0.65, 0.16), Color(0.18, 0.36, 0.20))
+	_add_box(center, "ممر دخول المركز", Vector3(0, 0.03, 4.8), Vector3(3.0, 0.08, 3.5), Color(0.62, 0.51, 0.36))
+
+	# شخصية رامي هنا مجسم مؤقت لتحديد المكان والملابس، وليست وجهه المرجعي النهائي.
+	var ramy := Node3D.new()
+	ramy.name = "المهندس رامي - نموذج مؤقت"
+	ramy.position = Vector3(0.0, 0.0, 5.7)
+	center.add_child(ramy)
+	var body := MeshInstance3D.new()
+	var body_mesh := CapsuleMesh.new()
+	body_mesh.radius = 0.42
+	body_mesh.height = 1.55
+	body.mesh = body_mesh
+	body.position = Vector3(0, 0.9, 0)
+	body.material_override = _material(Color(0.16, 0.30, 0.48))
+	ramy.add_child(body)
+	var vest := _add_box(ramy, "الفيست البيج", Vector3(0, 1.02, 0.22), Vector3(0.76, 0.9, 0.18), Color(0.70, 0.59, 0.39))
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.29
+	head_mesh.height = 0.58
+	head.mesh = head_mesh
+	head.position = Vector3(0, 1.98, 0)
+	head.material_override = _material(Color(0.62, 0.40, 0.28))
+	ramy.add_child(head)
+	_add_box(ramy, "النظارة", Vector3(0, 2.02, 0.27), Vector3(0.48, 0.10, 0.07), Color(0.08, 0.08, 0.07))
+	_add_box(ramy, "الساق اليمنى", Vector3(0.16, 0.25, 0), Vector3(0.20, 0.5, 0.22), Color(0.20, 0.22, 0.25))
+	_add_box(ramy, "الساق اليسرى", Vector3(-0.16, 0.25, 0), Vector3(0.20, 0.5, 0.22), Color(0.20, 0.22, 0.25))
+
 func _build_canal() -> void:
 	_add_box(self, "ضفة الترعة الغربية", Vector3(32, 0.12, -12), Vector3(5.0, 0.35, 105), Color(0.48, 0.39, 0.25))
 	_add_box(self, "مياه الترعة", Vector3(32, -0.02, -12), Vector3(3.5, 0.12, 102), Color(0.16, 0.42, 0.53))
@@ -297,6 +348,9 @@ func _process(_delta: float) -> void:
 		if nearby_site == 2:
 			message_label.text = mostafa_dialogue[mostafa_dialogue_index]
 			mostafa_dialogue_index = (mostafa_dialogue_index + 1) % mostafa_dialogue.size()
+		elif nearby_site == 4:
+			message_label.text = ramy_dialogue[ramy_dialogue_index]
+			ramy_dialogue_index = (ramy_dialogue_index + 1) % ramy_dialogue.size()
 		else:
 			message_label.text = site_messages[nearby_site]
 
