@@ -2,108 +2,142 @@ extends CharacterBody3D
 
 @export var walk_speed: float = 5.0
 @export var run_speed: float = 8.0
+@export var acceleration: float = 18.0
 @export var mouse_sensitivity: float = 0.0025
 @export var camera_distance: float = 6.0
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var camera_pivot: Node3D
+var camera_arm: SpringArm3D
 var camera: Camera3D
-var pitch: float = -0.18
+var pitch: float = -0.12
+var animation_clock: float = 0.0
+var left_leg: Node3D
+var right_leg: Node3D
+var left_arm: Node3D
+var right_arm: Node3D
 
 func _ready() -> void:
 	name = "رضا"
 	_build_character()
 	_build_camera()
 
+func _make_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.88
+	return material
+
+func _make_capsule(parent: Node3D, node_name: String, position: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = node_name
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	mesh_instance.mesh = mesh
+	mesh_instance.position = position
+	mesh_instance.material_override = _make_material(color)
+	parent.add_child(mesh_instance)
+	return mesh_instance
+
 func _build_character() -> void:
+	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.38
 	capsule.height = 1.8
-	var collision := CollisionShape3D.new()
 	collision.shape = capsule
 	collision.position.y = 0.9
 	add_child(collision)
 
-	var body_mesh := CapsuleMesh.new()
-	body_mesh.radius = 0.38
-	body_mesh.height = 1.8
-	var body := MeshInstance3D.new()
-	body.mesh = body_mesh
-	body.position.y = 0.9
-	var body_material := StandardMaterial3D.new()
-	body_material.albedo_color = Color(0.12, 0.28, 0.62)
-	body_material.roughness = 0.9
-	body.material_override = body_material
-	add_child(body)
+	# مجسم مؤقت لرضا: جلباب أزرق وعمامة بنية.
+	_make_capsule(self, "الجلباب الأزرق", Vector3(0, 0.92, 0), 0.39, 1.65, Color(0.10, 0.25, 0.55))
+	_make_capsule(self, "الرأس", Vector3(0, 1.98, 0), 0.27, 0.53, Color(0.66, 0.43, 0.29))
+	_make_capsule(self, "العمامة البنية", Vector3(0, 2.25, 0), 0.29, 0.22, Color(0.32, 0.16, 0.08))
 
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.27
-	head_mesh.height = 0.54
-	var head := MeshInstance3D.new()
-	head.mesh = head_mesh
-	head.position.y = 2.02
-	var head_material := StandardMaterial3D.new()
-	head_material.albedo_color = Color(0.67, 0.43, 0.28)
-	head.material_override = head_material
-	add_child(head)
+	left_leg = _create_limb("الساق اليسرى", Vector3(-0.17, 0.36, 0), Color(0.18, 0.20, 0.24), 0.13, 0.72)
+	right_leg = _create_limb("الساق اليمنى", Vector3(0.17, 0.36, 0), Color(0.18, 0.20, 0.24), 0.13, 0.72)
+	left_arm = _create_limb("الذراع اليسرى", Vector3(-0.43, 1.25, 0), Color(0.10, 0.25, 0.55), 0.12, 0.72)
+	right_arm = _create_limb("الذراع اليمنى", Vector3(0.43, 1.25, 0), Color(0.10, 0.25, 0.55), 0.12, 0.72)
 
-	var turban_mesh := SphereMesh.new()
-	turban_mesh.radius = 0.29
-	turban_mesh.height = 0.22
-	var turban := MeshInstance3D.new()
-	turban.mesh = turban_mesh
-	turban.position = Vector3(0, 2.25, 0)
-	var turban_material := StandardMaterial3D.new()
-	turban_material.albedo_color = Color(0.38, 0.19, 0.09)
-	turban.material_override = turban_material
-	add_child(turban)
+func _create_limb(limb_name: String, limb_position: Vector3, color: Color, radius: float, height: float) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = limb_name
+	pivot.position = limb_position
+	add_child(pivot)
+	_make_capsule(pivot, "المجسم", Vector3(0, -height * 0.42, 0), radius, height, color)
+	return pivot
 
 func _build_camera() -> void:
 	camera_pivot = Node3D.new()
-	camera_pivot.name = "CameraPivot"
-	camera_pivot.position.y = 1.55
+	camera_pivot.name = "محور الكاميرا"
+	camera_pivot.position = Vector3(0, 1.55, 0)
 	add_child(camera_pivot)
 
+	camera_arm = SpringArm3D.new()
+	camera_arm.name = "ذراع الكاميرا"
+	camera_arm.spring_length = camera_distance
+	camera_arm.margin = 0.2
+	camera_arm.collision_mask = 1
+	camera_pivot.add_child(camera_arm)
+
 	camera = Camera3D.new()
-	camera.name = "Camera3D"
-	camera.position = Vector3(0, 1.0, camera_distance)
-	camera.rotation.x = -0.12
+	camera.name = "كاميرا رضا"
+	camera.position = Vector3(0, 0, 0.15)
 	camera.current = true
-	camera_pivot.add_child(camera)
+	camera_arm.add_child(camera)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
+	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			if event.pressed:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			else:
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			camera_distance = maxf(2.5, camera_distance - 0.5)
-			camera.position.z = camera_distance
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			camera_arm.spring_length = camera_distance
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			camera_distance = minf(11.0, camera_distance + 0.5)
-			camera.position.z = camera_distance
+			camera_arm.spring_length = camera_distance
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
-		pitch = clampf(pitch - event.relative.y * mouse_sensitivity, -0.85, 0.35)
+		pitch = clampf(pitch - event.relative.y * mouse_sensitivity, -0.65, 0.25)
 		camera_pivot.rotation.x = pitch
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
+	elif velocity.y < 0.0:
+		velocity.y = 0.0
 
 	var input_dir := Vector2(
 		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 		Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
 	).normalized()
-
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	var speed := run_speed if Input.is_action_pressed("run") else walk_speed
-	if direction:
-		velocity.x = direction.x * speed
-		velocity.z = direction.z * speed
-	else:
-		velocity.x = move_toward(velocity.x, 0, walk_speed)
-		velocity.z = move_toward(velocity.z, 0, walk_speed)
+	var target_x := direction.x * speed
+	var target_z := direction.z * speed
+	velocity.x = move_toward(velocity.x, target_x, acceleration * delta)
+	velocity.z = move_toward(velocity.z, target_z, acceleration * delta)
 
 	move_and_slide()
+	_animate_character(delta)
+
+func _animate_character(delta: float) -> void:
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	if horizontal_speed > 0.25 and is_on_floor():
+		animation_clock += delta * (10.0 if horizontal_speed < 6.0 else 14.0)
+		var swing := sin(animation_clock) * 0.48
+		left_leg.rotation.x = swing
+		right_leg.rotation.x = -swing
+		left_arm.rotation.x = -swing * 0.75
+		right_arm.rotation.x = swing * 0.75
+	else:
+		animation_clock = 0.0
+		left_leg.rotation.x = lerp_angle(left_leg.rotation.x, 0.0, delta * 8.0)
+		right_leg.rotation.x = lerp_angle(right_leg.rotation.x, 0.0, delta * 8.0)
+		left_arm.rotation.x = lerp_angle(left_arm.rotation.x, 0.0, delta * 8.0)
+		right_arm.rotation.x = lerp_angle(right_arm.rotation.x, 0.0, delta * 8.0)
