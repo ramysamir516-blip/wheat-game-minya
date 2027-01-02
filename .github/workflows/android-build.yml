@@ -25,15 +25,41 @@ jobs:
       - name: Get project
         uses: actions/checkout@v4
 
-      - name: Verify Godot Android export templates
+      - name: Prepare Android export environment
         run: |
-          TEMPLATE_DIR="/root/.local/share/godot/export_templates/4.3.stable"
-          if [ ! -d "$TEMPLATE_DIR" ]; then
-            echo "Godot 4.3 export templates were not found at $TEMPLATE_DIR"
-            find /root/.local/share/godot /usr/local/share/godot -maxdepth 5 -type d -name '4.3.stable' 2>/dev/null || true
+          TEMPLATE_SOURCE="/root/.local/share/godot/export_templates/4.3.stable"
+          TEMPLATE_DEST="$HOME/.local/share/godot/export_templates/4.3.stable"
+          if [ ! -d "$TEMPLATE_SOURCE" ]; then
+            echo "Godot Android export templates are missing from the container."
             exit 1
           fi
-          echo "Godot 4.3 export templates found at $TEMPLATE_DIR."
+          mkdir -p "$(dirname "$TEMPLATE_DEST")"
+          cp -a "$TEMPLATE_SOURCE" "$TEMPLATE_DEST"
+
+          JAVA_BIN="$(command -v java)"
+          if [ -z "$JAVA_BIN" ]; then
+            echo "Java was not found in the build container."
+            exit 1
+          fi
+          JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$JAVA_BIN")")")"
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          echo "Android export environment prepared. Java: $JAVA_HOME"
+
+      - name: Verify Godot Android export templates
+        run: |
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
+          test -f "$TEMPLATE_DIR/android_debug.apk"
+          test -f "$TEMPLATE_DIR/android_release.apk"
           godot --headless --version
 
       - name: Prepare build folder
