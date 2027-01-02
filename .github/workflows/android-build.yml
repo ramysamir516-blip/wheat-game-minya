@@ -27,13 +27,14 @@ jobs:
 
       - name: Verify Godot Android export templates
         run: |
-          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
+          TEMPLATE_DIR="/root/.local/share/godot/export_templates/4.3.stable"
           if [ ! -d "$TEMPLATE_DIR" ]; then
             echo "Godot 4.3 export templates were not found at $TEMPLATE_DIR"
-            find /root/.local/share/godot /usr/local/share/godot -maxdepth 4 -type d -name '4.3.stable' 2>/dev/null || true
+            find /root/.local/share/godot /usr/local/share/godot -maxdepth 5 -type d -name '4.3.stable' 2>/dev/null || true
             exit 1
           fi
-          echo "Godot 4.3 export templates found."
+          echo "Godot 4.3 export templates found at $TEMPLATE_DIR."
+          godot --headless --version
 
       - name: Prepare build folder
         run: mkdir -p build
