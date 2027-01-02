@@ -2,6 +2,19 @@ extends Node3D
 
 const PlayerController = preload("res://scripts/player.gd")
 
+var player_ref: CharacterBody3D
+var prompt_label: Label
+var message_label: Label
+var nearby_site: int = -1
+var site_positions: Array[Vector3] = [Vector3(-12, 0, -12), Vector3(0, 0, -34), Vector3(13, 0, -18), Vector3(32, 0, -12)]
+var site_names: Array[String] = ["بيت رضا", "فدان القمح", "بيت مصطفى", "الترعة"]
+var site_messages: Array[String] = [
+	"بيت رضا: هنا تبدأ الحكاية. استعد لموسم قمح جديد، وراجع أدواتك قبل الخروج إلى الحقل.",
+	"فدان القمح: مهمتك القادمة تجهيز الأرض واختيار طريقة الزراعة وميعادها وفق نشرة القمح المعتمدة.",
+	"بيت مصطفى: مصطفى ينتظرك بتحدٍّ جديد! قارن قراراتكما الزراعية، وشاهد من يحقق أفضل نتيجة.",
+	"الترعة: راقب مورد المياه وخطط للري في موعده. إدارة المياه جزء أساسي من نجاح المحصول."
+]
+
 func _ready() -> void:
 	_setup_controls()
 	_build_environment()
@@ -11,6 +24,7 @@ func _ready() -> void:
 	_build_trees()
 	_build_wheat_field()
 	_spawn_player()
+	_build_interaction_sites()
 	_build_hud()
 
 func _setup_controls() -> void:
@@ -23,6 +37,7 @@ func _setup_controls() -> void:
 	_add_key_action("move_right", KEY_D)
 	_add_key_action("move_right", KEY_RIGHT)
 	_add_key_action("run", KEY_SHIFT)
+	_add_key_action("interact", KEY_E)
 
 func _add_key_action(action: String, key: Key) -> void:
 	if not InputMap.has_action(action):
@@ -197,9 +212,35 @@ func _build_wheat_field() -> void:
 			add_child(ear)
 
 func _spawn_player() -> void:
-	var player := PlayerController.new()
-	player.position = Vector3(0, 0.1, 8)
-	add_child(player)
+	player_ref = PlayerController.new()
+	player_ref.position = Vector3(0, 0.1, 8)
+	add_child(player_ref)
+
+func _build_interaction_sites() -> void:
+	for i in range(site_positions.size()):
+		var marker := Node3D.new()
+		marker.name = "علامة تفاعل - " + site_names[i]
+		marker.position = site_positions[i] + Vector3(0, 0.15, 0)
+		add_child(marker)
+		_add_cylinder(marker, "قاعدة العلامة", Vector3(0, 0.18, 0), 0.42, 0.12, Color(0.83, 0.66, 0.20))
+		_add_box(marker, "لوحة المكان", Vector3(0, 1.05, 0), Vector3(1.8, 0.75, 0.12), Color(0.22, 0.31, 0.19))
+
+func _process(_delta: float) -> void:
+	if player_ref == null or prompt_label == null:
+		return
+	nearby_site = -1
+	var nearest_distance := 5.0
+	for i in range(site_positions.size()):
+		var distance := player_ref.global_position.distance_to(site_positions[i])
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearby_site = i
+	if nearby_site >= 0:
+		prompt_label.text = "اضغط E للتفاعل: " + site_names[nearby_site]
+	else:
+		prompt_label.text = "استكشف بردنوها وابحث عن علامات الأماكن"
+	if Input.is_action_just_pressed("interact") and nearby_site >= 0:
+		message_label.text = site_messages[nearby_site]
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -214,3 +255,21 @@ func _build_hud() -> void:
 	label.add_theme_constant_override("shadow_offset_x", 2)
 	label.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(label)
+	prompt_label = Label.new()
+	prompt_label.position = Vector2(18, 145)
+	prompt_label.add_theme_font_size_override("font_size", 20)
+	prompt_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35))
+	prompt_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+	prompt_label.add_theme_constant_override("shadow_offset_x", 2)
+	prompt_label.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(prompt_label)
+	message_label = Label.new()
+	message_label.position = Vector2(18, 185)
+	message_label.size = Vector2(900, 110)
+	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message_label.add_theme_font_size_override("font_size", 18)
+	message_label.add_theme_color_override("font_color", Color(1, 1, 1))
+	message_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+	message_label.add_theme_constant_override("shadow_offset_x", 2)
+	message_label.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(message_label)
