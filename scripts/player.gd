@@ -40,6 +40,29 @@ func _make_capsule(parent: Node3D, node_name: String, position: Vector3, radius:
 	parent.add_child(mesh_instance)
 	return mesh_instance
 
+func _make_sphere(parent: Node3D, node_name: String, position: Vector3, radius: float, color: Color) -> MeshInstance3D:
+	var item := MeshInstance3D.new()
+	item.name = node_name
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	item.mesh = mesh
+	item.position = position
+	item.material_override = _make_material(color)
+	parent.add_child(item)
+	return item
+
+func _make_detail_box(parent: Node3D, node_name: String, position: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+	var item := MeshInstance3D.new()
+	item.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	item.mesh = mesh
+	item.position = position
+	item.material_override = _make_material(color)
+	parent.add_child(item)
+	return item
+
 func _build_character() -> void:
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -53,11 +76,22 @@ func _build_character() -> void:
 	_make_capsule(self, "الجلباب الأزرق", Vector3(0, 0.92, 0), 0.39, 1.65, Color(0.10, 0.25, 0.55))
 	_make_capsule(self, "الرأس", Vector3(0, 1.98, 0), 0.27, 0.53, Color(0.66, 0.43, 0.29))
 	_make_capsule(self, "العمامة البنية", Vector3(0, 2.25, 0), 0.29, 0.22, Color(0.32, 0.16, 0.08))
+	# تفاصيل وجه وملابس مؤقتة لتحسين قراءة الشخصية من منظور الكاميرا.
+	_make_sphere(self, "العين اليمنى", Vector3(0.095, 2.03, 0.235), 0.035, Color(0.08, 0.06, 0.04))
+	_make_sphere(self, "العين اليسرى", Vector3(-0.095, 2.03, 0.235), 0.035, Color(0.08, 0.06, 0.04))
+	_make_sphere(self, "الأنف", Vector3(0, 1.97, 0.265), 0.045, Color(0.57, 0.34, 0.23))
+	_make_detail_box(self, "الفم", Vector3(0, 1.89, 0.245), Vector3(0.10, 0.025, 0.025), Color(0.20, 0.08, 0.06))
+	_make_detail_box(self, "ياقة الجلباب", Vector3(0, 1.69, 0.30), Vector3(0.25, 0.10, 0.055), Color(0.16, 0.31, 0.58))
+	for button_index in range(3):
+		_make_sphere(self, "زر الجلباب " + str(button_index + 1), Vector3(0, 1.53 - float(button_index) * 0.17, 0.385), 0.025, Color(0.78, 0.70, 0.48))
+	_make_detail_box(self, "حزام قماشي بسيط", Vector3(0, 0.78, 0), Vector3(0.78, 0.09, 0.78), Color(0.08, 0.17, 0.34))
 
 	left_leg = _create_limb("الساق اليسرى", Vector3(-0.17, 0.36, 0), Color(0.18, 0.20, 0.24), 0.13, 0.72)
 	right_leg = _create_limb("الساق اليمنى", Vector3(0.17, 0.36, 0), Color(0.18, 0.20, 0.24), 0.13, 0.72)
 	left_arm = _create_limb("الذراع اليسرى", Vector3(-0.43, 1.25, 0), Color(0.10, 0.25, 0.55), 0.12, 0.72)
 	right_arm = _create_limb("الذراع اليمنى", Vector3(0.43, 1.25, 0), Color(0.10, 0.25, 0.55), 0.12, 0.72)
+	_make_sphere(left_arm, "كف اليد", Vector3(0, -0.34, 0), 0.12, Color(0.66, 0.43, 0.29))
+	_make_sphere(right_arm, "كف اليد", Vector3(0, -0.34, 0), 0.12, Color(0.66, 0.43, 0.29))
 
 func _create_limb(limb_name: String, limb_position: Vector3, color: Color, radius: float, height: float) -> Node3D:
 	var pivot := Node3D.new()
