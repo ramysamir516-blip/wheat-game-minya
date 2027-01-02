@@ -8,6 +8,9 @@ var message_label: Label
 var nearby_site: int = -1
 var mostafa_dialogue_index: int = 0
 var ramy_dialogue_index: int = 0
+var ramy_intro_complete: bool = false
+var farm_area_feddans: int = 0
+var farm_area_recorded: bool = false
 var ramy_dialogue: Array[String] = [
 	"رامي: أهلاً يا رضا! سمعت إنك قررت تبدأ موسم قمح جديد؟",
 	"رضا: أيوه يا باشمهندس، وعايز أبدأ صح من أول خطوة.",
@@ -58,6 +61,9 @@ func _setup_controls() -> void:
 	_add_key_action("move_right", KEY_RIGHT)
 	_add_key_action("run", KEY_SHIFT)
 	_add_key_action("interact", KEY_E)
+	_add_key_action("area_one", KEY_1)
+	_add_key_action("area_two", KEY_2)
+	_add_key_action("area_three", KEY_3)
 
 func _add_key_action(action: String, key: Key) -> void:
 	if not InputMap.has_action(action):
@@ -349,11 +355,30 @@ func _process(_delta: float) -> void:
 			message_label.text = mostafa_dialogue[mostafa_dialogue_index]
 			mostafa_dialogue_index = (mostafa_dialogue_index + 1) % mostafa_dialogue.size()
 		elif nearby_site == 4:
-			message_label.text = ramy_dialogue[ramy_dialogue_index]
-			ramy_dialogue_index = (ramy_dialogue_index + 1) % ramy_dialogue.size()
+			if not ramy_intro_complete:
+				message_label.text = ramy_dialogue[ramy_dialogue_index]
+				ramy_dialogue_index += 1
+				if ramy_dialogue_index >= ramy_dialogue.size():
+					ramy_intro_complete = true
+					message_label.text += "\\n\\nرامي: أول خطوة في مهمتك تسجيل مساحة الأرض. اضغط 1 لفدان، أو 2 لفدانين، أو 3 لثلاثة أفدنة."
+			elif not farm_area_recorded:
+				if Input.is_action_just_pressed("area_one"):
+					_record_farm_area(1)
+				elif Input.is_action_just_pressed("area_two"):
+					_record_farm_area(2)
+				elif Input.is_action_just_pressed("area_three"):
+					_record_farm_area(3)
+				else:
+					message_label.text = "رامي: سجل مساحة أرضك يا رضا: 1 = فدان، 2 = فدانان، 3 = ثلاثة أفدنة."
 		else:
 			message_label.text = site_messages[nearby_site]
 
+
+func _record_farm_area(area: int) -> void:
+	farm_area_feddans = area
+	farm_area_recorded = true
+	message_label.text = "رامي: تمام يا رضا، سجلنا مساحة أرضك: " + str(farm_area_feddans) + " فدان.\\nالخطوة التالية مراجعة الصنف وميعاد وطريقة الزراعة وفق نشرة القمح، ثم حساب احتياجات التقاوي."
+	prompt_label.text = "تم تسجيل مساحة الأرض - المهمة الأولى"
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	layer.name = "واجهة اللعبة"
