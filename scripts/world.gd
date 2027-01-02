@@ -362,16 +362,16 @@ func _process(_delta: float) -> void:
 					ramy_intro_complete = true
 					message_label.text += "\\n\\nرامي: أول خطوة في مهمتك تسجيل مساحة الأرض. اضغط 1 لفدان، أو 2 لفدانين، أو 3 لثلاثة أفدنة."
 			elif not farm_area_recorded:
-				if Input.is_action_just_pressed("area_one"):
-					_record_farm_area(1)
-				elif Input.is_action_just_pressed("area_two"):
-					_record_farm_area(2)
-				elif Input.is_action_just_pressed("area_three"):
-					_record_farm_area(3)
-				else:
-					message_label.text = "رامي: سجل مساحة أرضك يا رضا: 1 = فدان، 2 = فدانان، 3 = ثلاثة أفدنة."
+				message_label.text = "رامي: سجل مساحة أرضك يا رضا: 1 = فدان، 2 = فدانان، 3 = ثلاثة أفدنة."
 		else:
 			message_label.text = site_messages[nearby_site]
+	if nearby_site == 4 and ramy_intro_complete and not farm_area_recorded:
+		if Input.is_action_just_pressed("area_one"):
+			_record_farm_area(1)
+		elif Input.is_action_just_pressed("area_two"):
+			_record_farm_area(2)
+		elif Input.is_action_just_pressed("area_three"):
+			_record_farm_area(3)
 
 
 func _record_farm_area(area: int) -> void:
