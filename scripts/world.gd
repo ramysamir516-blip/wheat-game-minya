@@ -326,30 +326,48 @@ func _build_wheat_field() -> void:
 	var soil_material := _material(Color(0.31, 0.23, 0.14))
 	_add_box(self, "مسار دخول الفدان", Vector3(0, 0.01, -13.8), Vector3(4.0, 0.08, 1.2), soil_material.albedo_color)
 
+	# استخدام MultiMesh لتجميع نباتات القمح وتقليل عدد أوامر الرسم على الهواتف.
 	var stem_material := _material(Color(0.36, 0.56, 0.18))
 	var ear_material := _material(Color(0.78, 0.62, 0.22))
+	var stem_mesh := CylinderMesh.new()
+	stem_mesh.top_radius = 0.025
+	stem_mesh.bottom_radius = 0.035
+	stem_mesh.height = 0.85
+	var ear_mesh := SphereMesh.new()
+	ear_mesh.radius = 0.09
+	ear_mesh.height = 0.28
+
+	var stem_multi := MultiMesh.new()
+	stem_multi.transform_format = MultiMesh.TRANSFORM_3D
+	stem_multi.mesh = stem_mesh
+	stem_multi.instance_count = 288
+	var ear_multi := MultiMesh.new()
+	ear_multi.transform_format = MultiMesh.TRANSFORM_3D
+	ear_multi.mesh = ear_mesh
+	ear_multi.instance_count = 288
+
+	var index := 0
 	for row in range(12):
 		for col in range(24):
 			var x := -22.0 + float(col) * 1.9
 			var z := -50.0 + float(row) * 3.0
-			var stalk := MeshInstance3D.new()
-			var stem := CylinderMesh.new()
-			stem.top_radius = 0.025
-			stem.bottom_radius = 0.035
-			stem.height = 0.85
-			stalk.mesh = stem
-			stalk.position = Vector3(x, 0.43, z)
-			stalk.material_override = stem_material
-			add_child(stalk)
+			stem_multi.set_instance_transform(index, Transform3D(Basis(), Vector3(x, 0.43, z)))
+			ear_multi.set_instance_transform(index, Transform3D(Basis(), Vector3(x, 0.93, z)))
+			index += 1
 
-			var ear := MeshInstance3D.new()
-			var ear_mesh := SphereMesh.new()
-			ear_mesh.radius = 0.09
-			ear_mesh.height = 0.28
-			ear.mesh = ear_mesh
-			ear.position = Vector3(x, 0.93, z)
-			ear.material_override = ear_material
-			add_child(ear)
+	var stems := MultiMeshInstance3D.new()
+	stems.name = "سيقان القمح المجمعة"
+	stems.multimesh = stem_multi
+	stems.material_override = stem_material
+	stems.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(stems)
+
+	var ears := MultiMeshInstance3D.new()
+	ears.name = "سنابل القمح المجمعة"
+	ears.multimesh = ear_multi
+	ears.material_override = ear_material
+	ears.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ears)
 
 func _spawn_player() -> void:
 	player_ref = PlayerController.new()
