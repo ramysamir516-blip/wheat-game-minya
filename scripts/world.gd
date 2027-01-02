@@ -6,6 +6,14 @@ var player_ref: CharacterBody3D
 var prompt_label: Label
 var message_label: Label
 var nearby_site: int = -1
+var mostafa_dialogue_index: int = 0
+var mostafa_dialogue: Array[String] = [
+	"مصطفى: يا رضا يا ابني! سمعت إنك ناوي تزرع قمح السنة دي؟",
+	"رضا: أيوه يا عم مصطفى، وعايز أطلع بموسم يفرّح القلب.",
+	"مصطفى: الكلام سهل يا رضا! أنا عندي خبرة سنين، والتحدي بينا في الحقل مش بالكلام.",
+	"رضا: قبلت التحدي! بس هنسأل المهندس رامي ونمشي على التوصيات الصح.",
+	"مصطفى: اتفقنا. نشوف مين يدير أرضه أحسن ويحقق إنتاج وربح أكبر!"
+]
 var site_positions: Array[Vector3] = [Vector3(-12, 0, -12), Vector3(0, 0, -34), Vector3(13, 0, -10), Vector3(32, 0, -12)]
 var site_names: Array[String] = ["بيت رضا", "فدان القمح", "بيت مصطفى", "الترعة"]
 var site_messages: Array[String] = [
@@ -286,7 +294,11 @@ func _process(_delta: float) -> void:
 	else:
 		prompt_label.text = "استكشف بردنوها وابحث عن علامات الأماكن"
 	if Input.is_action_just_pressed("interact") and nearby_site >= 0:
-		message_label.text = site_messages[nearby_site]
+		if nearby_site == 2:
+			message_label.text = mostafa_dialogue[mostafa_dialogue_index]
+			mostafa_dialogue_index = (mostafa_dialogue_index + 1) % mostafa_dialogue.size()
+		else:
+			message_label.text = site_messages[nearby_site]
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
