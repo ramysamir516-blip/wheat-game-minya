@@ -43,22 +43,20 @@ jobs:
           fi
           JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$JAVA_BIN")")")"
           SDKMANAGER="$(command -v sdkmanager || true)"
-          if [ -n "$SDKMANAGER" ]; then
-            ANDROID_SDK_ROOT="$(dirname "$(dirname "$(readlink -f "$SDKMANAGER")")")"
-          else
-            ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/opt/android-sdk}}"
-          fi
-          if [ ! -d "$ANDROID_SDK_ROOT" ]; then
-            echo "Android SDK directory not found: $ANDROID_SDK_ROOT"
-            echo "Searching common SDK locations..."
-            for candidate in /opt/android-sdk /usr/lib/android-sdk /root/Android/Sdk; do
-              if [ -d "$candidate" ]; then ANDROID_SDK_ROOT="$candidate"; break; fi
-            done
-          fi
-          if [ ! -d "$ANDROID_SDK_ROOT" ]; then
-            echo "Android SDK could not be located."
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android sdkmanager was not found in the build image."
             exit 1
           fi
+          SDKMANAGER_BIN_DIR="$(dirname "$(readlink -f "$SDKMANAGER")")"
+          ANDROID_SDK_ROOT="$(dirname "$(dirname "$(dirname "$SDKMANAGER_BIN_DIR")")")"
+          if [ ! -d "$ANDROID_SDK_ROOT" ]; then
+            echo "Android SDK root not found: $ANDROID_SDK_ROOT"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "build-tools;33.0.2" "platforms;android-33"
+          test -d "$ANDROID_SDK_ROOT/platform-tools"
+          test -d "$ANDROID_SDK_ROOT/build-tools/33.0.2"
           mkdir -p "$HOME/.android" "$HOME/.config/godot"
           keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
           cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
