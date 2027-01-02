@@ -133,7 +133,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			camera_distance = minf(11.0, camera_distance + 0.5)
 			camera_arm.spring_length = camera_distance
-	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+	elif event is InputEventScreenDrag:\n\t\trotate_y(-event.relative.x * mouse_sensitivity * 1.25)\n\t\tpitch = clampf(pitch - event.relative.y * mouse_sensitivity * 1.25, -0.65, 0.25)\n\t\tcamera_pivot.rotation.x = pitch\n\telif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
