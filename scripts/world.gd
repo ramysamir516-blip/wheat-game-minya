@@ -7,6 +7,8 @@ func _ready() -> void:
 	_build_environment()
 	_build_ground()
 	_build_village()
+	_build_canal()
+	_build_trees()
 	_build_wheat_field()
 	_spawn_player()
 	_build_hud()
@@ -29,41 +31,61 @@ func _add_key_action(action: String, key: Key) -> void:
 	event.physical_keycode = key
 	InputMap.action_add_event(action, event)
 
-func _build_environment() -> void:
-	var world_env := WorldEnvironment.new()
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_SKY
-	var sky := Sky.new()
-	sky.sky_material = ProceduralSkyMaterial.new()
-	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.78, 0.83, 0.78)
-	environment.ambient_light_energy = 0.7
-	world_env.environment = environment
-	add_child(world_env)
-
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, -28, 0)
-	sun.light_energy = 1.15
-	sun.shadow_enabled = true
-	add_child(sun)
-
-func _material(color: Color) -> StandardMaterial3D:
+func _material(color: Color, roughness: float = 0.95) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 1.0
+	material.roughness = roughness
 	return material
 
-func _add_box(parent: Node3D, box_name: String, position: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+func _add_box(parent: Node3D, box_name: String, position: Vector3, size: Vector3, color: Color, rotation: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var item := MeshInstance3D.new()
 	item.name = box_name
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	item.mesh = mesh
 	item.position = position
+	item.rotation_degrees = rotation
 	item.material_override = _material(color)
 	parent.add_child(item)
 	return item
+
+func _add_cylinder(parent: Node3D, item_name: String, position: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
+	var item := MeshInstance3D.new()
+	item.name = item_name
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	item.mesh = mesh
+	item.position = position
+	item.material_override = _material(color)
+	parent.add_child(item)
+	return item
+
+func _build_environment() -> void:
+	var world_env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.20, 0.43, 0.68)
+	sky_material.sky_horizon_color = Color(0.76, 0.82, 0.80)
+	sky_material.ground_bottom_color = Color(0.20, 0.24, 0.16)
+	sky_material.ground_horizon_color = Color(0.58, 0.59, 0.45)
+	sky.sky_material = sky_material
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.78, 0.83, 0.78)
+	environment.ambient_light_energy = 0.72
+	world_env.environment = environment
+	add_child(world_env)
+
+	var sun := DirectionalLight3D.new()
+	sun.name = "شمس بردنوها"
+	sun.rotation_degrees = Vector3(-48, -28, 0)
+	sun.light_energy = 1.15
+	sun.shadow_enabled = true
+	add_child(sun)
 
 func _build_ground() -> void:
 	var ground_body := StaticBody3D.new()
@@ -82,28 +104,79 @@ func _build_ground() -> void:
 	plane.size = Vector2(180, 180)
 	ground.mesh = plane
 	ground.position.y = -0.12
-	ground.material_override = _material(Color(0.36, 0.48, 0.22))
+	ground.material_override = _material(Color(0.39, 0.48, 0.25))
 	add_child(ground)
-	_add_box(self, "الطريق الزراعي", Vector3(0, -0.02, 5), Vector3(7, 0.08, 150), Color(0.48, 0.36, 0.22))
+
+	_add_box(self, "الطريق الرئيسي الترابي", Vector3(0, -0.015, 5), Vector3(7, 0.08, 150), Color(0.55, 0.40, 0.25))
+	_add_box(self, "حافة الطريق الغربية", Vector3(-3.8, 0.01, 5), Vector3(0.22, 0.12, 150), Color(0.31, 0.39, 0.20))
+	_add_box(self, "حافة الطريق الشرقية", Vector3(3.8, 0.01, 5), Vector3(0.22, 0.12, 150), Color(0.31, 0.39, 0.20))
+
+func _build_house(house_name: String, position: Vector3, wall_color: Color, roof_color: Color) -> void:
+	var house := Node3D.new()
+	house.name = house_name
+	house.position = position
+	add_child(house)
+	_add_box(house, "جدران البيت", Vector3(0, 1.5, 0), Vector3(6, 3, 5), wall_color)
+	_add_box(house, "سطح البيت", Vector3(0, 3.12, 0), Vector3(6.5, 0.28, 5.5), roof_color)
+	_add_box(house, "مظلة المدخل", Vector3(0, 2.05, 2.75), Vector3(2.0, 0.16, 0.8), roof_color)
+	_add_box(house, "الباب الخشبي", Vector3(0, 0.88, 2.54), Vector3(1.05, 1.75, 0.10), Color(0.25, 0.13, 0.07))
+	_add_box(house, "نافذة يسار", Vector3(-1.85, 1.75, 2.54), Vector3(0.85, 0.75, 0.10), Color(0.20, 0.34, 0.39))
+	_add_box(house, "نافذة يمين", Vector3(1.85, 1.75, 2.54), Vector3(0.85, 0.75, 0.10), Color(0.20, 0.34, 0.39))
+	_add_box(house, "عتبة البيت", Vector3(0, 0.08, 2.85), Vector3(1.7, 0.16, 0.65), Color(0.62, 0.54, 0.39))
 
 func _build_village() -> void:
-	var positions := [Vector3(-12, 0, -12), Vector3(13, 0, -18), Vector3(-16, 0, 12)]
-	for i in range(positions.size()):
-		var p: Vector3 = positions[i]
-		_add_box(self, "بيت ريفي %d" % (i + 1), p + Vector3(0, 1.5, 0), Vector3(6, 3, 5), Color(0.72, 0.61, 0.43))
-		_add_box(self, "سطح البيت %d" % (i + 1), p + Vector3(0, 3.35, 0), Vector3(6.5, 0.45, 5.5), Color(0.42, 0.25, 0.16))
-		_add_box(self, "باب البيت %d" % (i + 1), p + Vector3(0, 0.85, 2.53), Vector3(1.1, 1.7, 0.08), Color(0.25, 0.13, 0.07))
+	_build_house("بيت رضا", Vector3(-12, 0, -12), Color(0.76, 0.65, 0.48), Color(0.42, 0.25, 0.15))
+	_build_house("بيت مصطفى", Vector3(13, 0, -18), Color(0.70, 0.59, 0.43), Color(0.38, 0.24, 0.16))
+	_build_house("بيت من بيوت بردنوها", Vector3(-16, 0, 12), Color(0.79, 0.69, 0.53), Color(0.45, 0.29, 0.18))
+	_add_box(self, "سور حوش رضا", Vector3(-12, 0.55, -7.8), Vector3(8, 1.1, 0.18), Color(0.63, 0.52, 0.37))
+	_add_box(self, "لافتة القرية", Vector3(0, 2.4, 48), Vector3(7, 1.1, 0.22), Color(0.25, 0.34, 0.20))
+	_add_box(self, "عمود لافتة القرية", Vector3(0, 1.2, 48), Vector3(0.18, 2.4, 0.18), Color(0.37, 0.29, 0.19))
+
+func _build_canal() -> void:
+	_add_box(self, "ضفة الترعة الغربية", Vector3(32, 0.12, -12), Vector3(5.0, 0.35, 105), Color(0.48, 0.39, 0.25))
+	_add_box(self, "مياه الترعة", Vector3(32, -0.02, -12), Vector3(3.5, 0.12, 102), Color(0.16, 0.42, 0.53))
+	_add_box(self, "ضفة الترعة الشرقية", Vector3(36.3, 0.12, -12), Vector3(5.0, 0.35, 105), Color(0.48, 0.39, 0.25))
+	_add_box(self, "كوبري صغير فوق الترعة", Vector3(32, 0.35, 7), Vector3(6.2, 0.45, 5.5), Color(0.59, 0.50, 0.36))
+	_add_box(self, "سور الكوبري الأيسر", Vector3(29.2, 0.85, 7), Vector3(0.18, 0.8, 5.5), Color(0.73, 0.68, 0.55))
+	_add_box(self, "سور الكوبري الأيمن", Vector3(34.8, 0.85, 7), Vector3(0.18, 0.8, 5.5), Color(0.73, 0.68, 0.55))
+
+func _build_tree(position: Vector3, scale_factor: float = 1.0) -> void:
+	var tree := Node3D.new()
+	tree.position = position
+	tree.scale = Vector3.ONE * scale_factor
+	add_child(tree)
+	_add_cylinder(tree, "جذع شجرة", Vector3(0, 1.0, 0), 0.22, 2.0, Color(0.31, 0.19, 0.10))
+	var crown := MeshInstance3D.new()
+	crown.name = "أوراق الشجرة"
+	var crown_mesh := SphereMesh.new()
+	crown_mesh.radius = 1.25
+	crown_mesh.height = 2.1
+	crown.mesh = crown_mesh
+	crown.position = Vector3(0, 2.45, 0)
+	crown.material_override = _material(Color(0.20, 0.39, 0.16))
+	tree.add_child(crown)
+
+func _build_trees() -> void:
+	var tree_positions := [
+		Vector3(-23, 0, -18), Vector3(-22, 0, 1), Vector3(22, 0, -27),
+		Vector3(22, 0, -4), Vector3(-25, 0, 25), Vector3(20, 0, 24),
+		Vector3(41, 0, 22), Vector3(41, 0, -38)
+	]
+	for i in range(tree_positions.size()):
+		_build_tree(tree_positions[i], 0.85 + float(i % 3) * 0.12)
 
 func _build_wheat_field() -> void:
-	var field := _add_box(self, "فدان القمح", Vector3(0, -0.02, -34), Vector3(48, 0.12, 38), Color(0.31, 0.43, 0.16))
+	var field := _add_box(self, "فدان رضا - حقل القمح", Vector3(0, -0.02, -34), Vector3(48, 0.12, 38), Color(0.31, 0.43, 0.16))
 	field.cast_shadow = false
+	var soil_material := _material(Color(0.31, 0.23, 0.14))
+	_add_box(self, "مسار دخول الفدان", Vector3(0, 0.01, -13.8), Vector3(4.0, 0.08, 1.2), soil_material.albedo_color)
+
 	var stem_material := _material(Color(0.36, 0.56, 0.18))
 	var ear_material := _material(Color(0.78, 0.62, 0.22))
-
-	for row in range(15):
-		for col in range(34):
-			var x := -22.0 + float(col) * 1.3
-			var z := -50.0 + float(row) * 2.0
+	for row in range(12):
+		for col in range(24):
+			var x := -22.0 + float(col) * 1.9
+			var z := -50.0 + float(row) * 3.0
 			var stalk := MeshInstance3D.new()
 			var stem := CylinderMesh.new()
 			stem.top_radius = 0.025
@@ -133,11 +206,11 @@ func _build_hud() -> void:
 	layer.name = "واجهة اللعبة"
 	add_child(layer)
 	var label := Label.new()
-	label.text = "قرية بردنوها  |  رضا\nW A S D أو الأسهم: حركة   Shift: جري\nاضغط زر الفأرة الأيمن واسحب لتحريك الكاميرا   عجلة الفأرة: تقريب وإبعاد"
+	label.text = "قرية بردنوها – محافظة المنيا\nرضا | النموذج الأولي للاستكشاف\nW A S D أو الأسهم: حركة   Shift: جري\nزر الفأرة الأيمن مع السحب: تدوير الكاميرا   عجلة الفأرة: تقريب وإبعاد"
 	label.position = Vector2(18, 18)
 	label.add_theme_font_size_override("font_size", 18)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
-	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	label.add_theme_constant_override("shadow_offset_x", 2)
 	label.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(label)
