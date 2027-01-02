@@ -72,6 +72,20 @@ func _add_key_action(action: String, key: Key) -> void:
 	event.physical_keycode = key
 	InputMap.action_add_event(action, event)
 
+func _add_3d_label(parent: Node3D, label_name: String, value: String, position: Vector3, font_size: int, color: Color) -> Label3D:
+	var label := Label3D.new()
+	label.name = label_name
+	label.text = value
+	label.position = position
+	label.font_size = font_size
+	label.pixel_size = 0.008
+	label.modulate = color
+	label.outline_size = 8
+	label.outline_modulate = Color(0.08, 0.10, 0.07)
+	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	parent.add_child(label)
+	return label
+
 func _material(color: Color, roughness: float = 0.95) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
@@ -109,14 +123,14 @@ func _build_environment() -> void:
 	environment.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.20, 0.43, 0.68)
-	sky_material.sky_horizon_color = Color(0.76, 0.82, 0.80)
+	sky_material.sky_top_color = Color(0.30, 0.49, 0.68)
+	sky_material.sky_horizon_color = Color(0.91, 0.78, 0.58)
 	sky_material.ground_bottom_color = Color(0.20, 0.24, 0.16)
 	sky_material.ground_horizon_color = Color(0.58, 0.59, 0.45)
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.78, 0.83, 0.78)
+	environment.ambient_light_color = Color(0.86, 0.80, 0.66)
 	environment.ambient_light_energy = 0.72
 	world_env.environment = environment
 	add_child(world_env)
@@ -124,7 +138,7 @@ func _build_environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "شمس بردنوها"
 	sun.rotation_degrees = Vector3(-48, -28, 0)
-	sun.light_energy = 1.15
+	sun.light_energy = 1.25
 	sun.shadow_enabled = true
 	add_child(sun)
 
@@ -172,6 +186,7 @@ func _build_village() -> void:
 	_add_box(self, "سور حوش رضا", Vector3(-12, 0.55, -7.8), Vector3(8, 1.1, 0.18), Color(0.63, 0.52, 0.37))
 	_add_box(self, "لافتة القرية", Vector3(0, 2.4, 48), Vector3(7, 1.1, 0.22), Color(0.25, 0.34, 0.20))
 	_add_box(self, "عمود لافتة القرية", Vector3(0, 1.2, 48), Vector3(0.18, 2.4, 0.18), Color(0.37, 0.29, 0.19))
+	_add_3d_label(self, "اسم القرية", "قرية بردنوها", Vector3(0, 2.38, 47.86), 30, Color(1.0, 0.93, 0.72))
 
 func _build_mostafa() -> void:
 	var mostafa := Node3D.new()
@@ -230,6 +245,7 @@ func _build_extension_center() -> void:
 	_add_box(center, "نافذة المركز اليسرى", Vector3(-2.4, 1.9, 3.06), Vector3(1.15, 0.9, 0.12), Color(0.20, 0.39, 0.47))
 	_add_box(center, "نافذة المركز اليمنى", Vector3(2.4, 1.9, 3.06), Vector3(1.15, 0.9, 0.12), Color(0.20, 0.39, 0.47))
 	_add_box(center, "لافتة الإرشاد الزراعي", Vector3(0, 3.0, 3.15), Vector3(5.0, 0.65, 0.16), Color(0.18, 0.36, 0.20))
+	_add_3d_label(center, "اسم المركز", "مركز الإرشاد الزراعي\nأبوشحاته - مطاي", Vector3(0, 3.0, 3.04), 18, Color(1.0, 0.96, 0.82))
 	_add_box(center, "ممر دخول المركز", Vector3(0, 0.03, 4.8), Vector3(3.0, 0.08, 3.5), Color(0.62, 0.51, 0.36))
 
 	# شخصية رامي هنا مجسم مؤقت لتحديد المكان والملابس، وليست وجهه المرجعي النهائي.
@@ -282,6 +298,19 @@ func _build_tree(position: Vector3, scale_factor: float = 1.0) -> void:
 	crown.material_override = _material(Color(0.20, 0.39, 0.16))
 	tree.add_child(crown)
 
+func _build_palm(position: Vector3, scale_factor: float = 1.0) -> void:
+	var palm := Node3D.new()
+	palm.name = "نخلة من ريف المنيا"
+	palm.position = position
+	palm.scale = Vector3.ONE * scale_factor
+	add_child(palm)
+	_add_cylinder(palm, "جذع النخلة", Vector3(0, 2.15, 0), 0.24, 4.3, Color(0.34, 0.22, 0.12))
+	for i in range(9):
+		var angle := float(i) * TAU / 9.0
+		var frond := _add_box(palm, "سعفة نخيل", Vector3(cos(angle) * 0.95, 4.05, sin(angle) * 0.95), Vector3(2.5, 0.09, 0.30), Color(0.20, 0.38, 0.13))
+		frond.rotation = Vector3(deg_to_rad(24.0), angle, deg_to_rad(12.0))
+	_add_cylinder(palm, "قلب النخلة", Vector3(0, 4.15, 0), 0.28, 0.42, Color(0.34, 0.43, 0.13))
+
 func _build_trees() -> void:
 	var tree_positions := [
 		Vector3(-23, 0, -18), Vector3(-22, 0, 1), Vector3(22, 0, -27),
@@ -289,7 +318,7 @@ func _build_trees() -> void:
 		Vector3(41, 0, 22), Vector3(41, 0, -38)
 	]
 	for i in range(tree_positions.size()):
-		_build_tree(tree_positions[i], 0.85 + float(i % 3) * 0.12)
+		_build_palm(tree_positions[i], 0.90 + float(i % 3) * 0.10)
 
 func _build_wheat_field() -> void:
 	var field := _add_box(self, "فدان رضا - حقل القمح", Vector3(0, -0.02, -34), Vector3(48, 0.12, 38), Color(0.31, 0.43, 0.16))
@@ -349,7 +378,7 @@ func _process(_delta: float) -> void:
 	if nearby_site >= 0:
 		prompt_label.text = "اضغط E للتفاعل: " + site_names[nearby_site]
 	else:
-		prompt_label.text = "استكشف بردنوها وابحث عن علامات الأماكن"
+		prompt_label.text = "المهمة الأولى: اذهب إلى مركز الإرشاد الزراعي بأبوشحاته وقابل المهندس رامي"
 	if Input.is_action_just_pressed("interact") and nearby_site >= 0:
 		if nearby_site == 2:
 			message_label.text = mostafa_dialogue[mostafa_dialogue_index]
