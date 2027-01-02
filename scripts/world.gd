@@ -351,6 +351,14 @@ func _build_wheat_field() -> void:
 	ear_mesh.radius = 0.09
 	ear_mesh.height = 0.28
 
+	# أوراق جانبية خفيفة لكل نبات لإظهار صفوف القمح بصورة أغنى دون زيادة كبيرة في أوامر الرسم.
+	var leaf_mesh := BoxMesh.new()
+	leaf_mesh.size = Vector3(0.07, 0.48, 0.13)
+	var leaf_multi := MultiMesh.new()
+	leaf_multi.transform_format = MultiMesh.TRANSFORM_3D
+	leaf_multi.mesh = leaf_mesh
+	leaf_multi.instance_count = 576
+
 	var stem_multi := MultiMesh.new()
 	stem_multi.transform_format = MultiMesh.TRANSFORM_3D
 	stem_multi.mesh = stem_mesh
@@ -367,7 +375,18 @@ func _build_wheat_field() -> void:
 			var z := -50.0 + float(row) * 3.0
 			stem_multi.set_instance_transform(index, Transform3D(Basis(), Vector3(x, 0.43, z)))
 			ear_multi.set_instance_transform(index, Transform3D(Basis(), Vector3(x, 0.93, z)))
+			var leaf_left := Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(-28.0)), Vector3(x - 0.11, 0.30, z + 0.02))
+			var leaf_right := Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(28.0)), Vector3(x + 0.11, 0.30, z - 0.02))
+			leaf_multi.set_instance_transform(index * 2, leaf_left)
+			leaf_multi.set_instance_transform(index * 2 + 1, leaf_right)
 			index += 1
+
+	var leaves := MultiMeshInstance3D.new()
+	leaves.name = "أوراق نباتات القمح"
+	leaves.multimesh = leaf_multi
+	leaves.material_override = stem_material
+	leaves.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(leaves)
 
 	var stems := MultiMeshInstance3D.new()
 	stems.name = "سيقان القمح المجمعة"
