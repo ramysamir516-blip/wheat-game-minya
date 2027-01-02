@@ -322,7 +322,7 @@ func _build_trees() -> void:
 
 func _build_wheat_field() -> void:
 	var field := _add_box(self, "فدان رضا - حقل القمح", Vector3(0, -0.02, -34), Vector3(48, 0.12, 38), Color(0.31, 0.43, 0.16))
-	field.cast_shadow = false
+	field.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var soil_material := _material(Color(0.31, 0.23, 0.14))
 	_add_box(self, "مسار دخول الفدان", Vector3(0, 0.01, -13.8), Vector3(4.0, 0.08, 1.2), soil_material.albedo_color)
 
