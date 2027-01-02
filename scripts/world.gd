@@ -360,7 +360,7 @@ func _process(_delta: float) -> void:
 				ramy_dialogue_index += 1
 				if ramy_dialogue_index >= ramy_dialogue.size():
 					ramy_intro_complete = true
-					message_label.text += "\\n\\nرامي: أول خطوة في مهمتك تسجيل مساحة الأرض. اضغط 1 لفدان، أو 2 لفدانين، أو 3 لثلاثة أفدنة."
+					message_label.text += "\n\nرامي: أول خطوة في مهمتك تسجيل مساحة الأرض. اضغط 1 لفدان، أو 2 لفدانين، أو 3 لثلاثة أفدنة."
 			elif not farm_area_recorded:
 				message_label.text = "رامي: سجل مساحة أرضك يا رضا: 1 = فدان، 2 = فدانان، 3 = ثلاثة أفدنة."
 		else:
@@ -377,7 +377,7 @@ func _process(_delta: float) -> void:
 func _record_farm_area(area: int) -> void:
 	farm_area_feddans = area
 	farm_area_recorded = true
-	message_label.text = "رامي: تمام يا رضا، سجلنا مساحة أرضك: " + str(farm_area_feddans) + " فدان.\\nالخطوة التالية مراجعة الصنف وميعاد وطريقة الزراعة وفق نشرة القمح، ثم حساب احتياجات التقاوي."
+	message_label.text = "رامي: تمام يا رضا، سجلنا مساحة أرضك: " + str(farm_area_feddans) + " فدان.\nالخطوة التالية مراجعة الصنف وميعاد وطريقة الزراعة وفق نشرة القمح، ثم حساب احتياجات التقاوي."
 	prompt_label.text = "تم تسجيل مساحة الأرض - المهمة الأولى"
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
